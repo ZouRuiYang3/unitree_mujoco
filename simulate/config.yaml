@@ -13,3 +13,12 @@ print_scene_information: 1 # Print link, joint and sensors information of robot
 
 enable_elastic_band: 0 # Virtual spring band, used for lifting h1
 
+# Depth camera settings
+enable_depth: 1
+depth_width: 320
+depth_height: 240
+crop_left: 8
+far_clip: 10.0
+near_clip: 0.175
+depth_dt: 0.1 # Depth camera update interval (s)
+

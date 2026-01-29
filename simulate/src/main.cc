@@ -11,7 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-
+#include "utils/depth_display.hpp"
 // !!! hack code: make glfw_adapter.window_ public
 #define private public
 #include "glfw_adapter.h"
@@ -681,9 +681,28 @@ int main(int argc, char **argv)
   // simulate object encapsulates the UI
   auto sim = std::make_unique<mj::Simulate>(
     std::make_unique<mj::GlfwAdapter>(),
-    &cam, &opt, &pert, /* is_passive = */ false);
+    &cam, &opt, &pert, /* is_passive = */ false,
+    param::config.depth_width,
+    param::config.depth_height,
+    param::config.crop_left,
+    param::config.enable_depth,
+    param::config.near_clip,
+    param::config.far_clip);
 
   std::thread unitree_thread(UnitreeSdk2BridgeThread, nullptr);
+
+  // Create depth display thread (using OpenCV to display)
+  if(param::config.enable_depth == 1)
+  {
+      DepthDisplay* depth_display = new DepthDisplay(
+          sim.get(),
+          param::config.depth_width,
+          param::config.depth_height,
+          param::config.crop_left,
+          param::config.depth_dt,
+          param::config.domain_id,
+          param::config.interface);
+  }
 
   // start physics thread
   std::thread physicsthreadhandle(&PhysicsThread, sim.get(), param::config.robot_scene.c_str());

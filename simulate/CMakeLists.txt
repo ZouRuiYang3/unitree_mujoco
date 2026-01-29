@@ -18,7 +18,9 @@ find_package(Boost REQUIRED COMPONENTS program_options)
 include_directories(
   mujoco/include
   mujoco/simulate
+  src
   src/lodepng
+  ${OpenCV_INCLUDE_DIRS}
 )
 link_directories(mujoco/lib)
 
@@ -30,6 +32,7 @@ file(GLOB SIM_SRC
   mujoco/simulate/platform_*.cc
   mujoco/simulate/simulate.cc
   src/lodepng/lodepng.cpp
+  src/msg/DepthImage_.cpp
 )
 
 link_libraries(
@@ -40,6 +43,7 @@ link_libraries(
   unitree_sdk2
   boost_program_options
   fmt
+  ${OpenCV_LIBS}
 )
 
 add_executable(unitree_mujoco ${SIM_SRC} src/main.cc)
