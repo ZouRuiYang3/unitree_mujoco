@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 #include "utils/depth_display.hpp"
+#include "utils/contact_force_publisher.hpp"
 // !!! hack code: make glfw_adapter.window_ public
 #define private public
 #include "glfw_adapter.h"
@@ -99,6 +100,7 @@ namespace
   // model and data
   mjModel *m = nullptr;
   mjData *d = nullptr;
+  mj::Simulate *sim_ptr = nullptr;  // Global sim pointer for thread-safe access
 
   // control noise variables
   mjtNum *ctrlnoise = nullptr;
@@ -595,9 +597,9 @@ void *UnitreeSdk2BridgeThread(void *arg)
   
   std::unique_ptr<UnitreeSDK2BridgeBase> interface = nullptr;
   if (m->nu > NUM_MOTOR_IDL_GO) {
-    interface = std::make_unique<G1Bridge>(m, d);
+    interface = std::make_unique<G1Bridge>(m, d, sim_ptr);
   } else {
-    interface = std::make_unique<Go2Bridge>(m, d);
+    interface = std::make_unique<Go2Bridge>(m, d, sim_ptr);
   }
   interface->start();
   
@@ -689,6 +691,9 @@ int main(int argc, char **argv)
     param::config.near_clip,
     param::config.far_clip);
 
+  // Set global sim pointer for thread-safe access in bridge
+  sim_ptr = sim.get();
+
   std::thread unitree_thread(UnitreeSdk2BridgeThread, nullptr);
 
   // Create depth display thread (using OpenCV to display)
@@ -703,6 +708,13 @@ int main(int argc, char **argv)
           param::config.domain_id,
           param::config.interface);
   }
+
+  // Create contact force publisher thread (same update rate as depth camera)
+  ContactForcePublisher* contact_force_publisher = new ContactForcePublisher(
+      sim.get(),
+      param::config.depth_dt,  // Use same update rate as depth camera
+      param::config.domain_id,
+      param::config.interface);
 
   // start physics thread
   std::thread physicsthreadhandle(&PhysicsThread, sim.get(), param::config.robot_scene.c_str());

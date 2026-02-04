@@ -33,6 +33,7 @@ file(GLOB SIM_SRC
   mujoco/simulate/simulate.cc
   src/lodepng/lodepng.cpp
   src/msg/DepthImage_.cpp
+  src/msg/FootForce_.cpp
 )
 
 link_libraries(

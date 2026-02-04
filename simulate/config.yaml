@@ -1,5 +1,5 @@
 robot: "go2"  # Robot name, "go2", "b2", "b2w", "h1", "go2w", "g1"
-robot_scene: "scene.xml" # Robot scene, /unitree_robots/[robot]/scene.xml 
+robot_scene: "scene_parkour.xml" # Robot scene, /unitree_robots/[robot]/scene.xml 
 
 domain_id: 0  # Domain id
 interface: "lo" # Interface 
@@ -13,12 +13,12 @@ print_scene_information: 1 # Print link, joint and sensors information of robot
 
 enable_elastic_band: 0 # Virtual spring band, used for lifting h1
 
-# Depth camera settings
+# Depth camera settings (matching IsaacLab training config)
 enable_depth: 1
-depth_width: 320
-depth_height: 240
-crop_left: 8
-far_clip: 10.0
-near_clip: 0.175
-depth_dt: 0.1 # Depth camera update interval (s)
+depth_width: 106      # 原始分辨率 width (与训练配置一致)
+depth_height: 60      # 原始分辨率 height (与训练配置一致)
+crop_left: 0          # 裁剪在C++端处理 (depth_image[:-2, 4:-4])
+far_clip: 2.0         # max_distance from training config
+near_clip: 0.175      # 保持默认
+depth_dt: 0.02        # update_period from training config (20ms = 50Hz)
 
